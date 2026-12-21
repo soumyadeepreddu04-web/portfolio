@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soumyadeep — Bioinformatics, QMUL</title>
+<meta name="description" content="Portfolio of Soumyadeep, MSc Bioinformatics at Queen Mary University of London. QSAR modelling, RNA-seq analysis and research tooling, with interactive explorers.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top">SOUMYADEEP<span class="dot">.</span></a>
+    <nav aria-label="Sections">
+      <a href="#labs">Labs</a>
+      <a href="#projects">Projects</a>
+      <a href="#background">Background</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">MSc Bioinformatics · Queen Mary University of London</p>
+    <h1>Pharmacy training,<br>computational methods.</h1>
+    <p class="lede">I build reproducible pipelines for drug and transcriptome questions —
+      a scaffold-split QSAR model for HIV-1 protease inhibitors, and a Snakemake
+      RNA-seq re-analysis of two latency-reversing drugs. The two labs below run
+      in the browser on the published numbers.</p>
+    <p class="hero-meta">
+      <span>BPharm, Upper Second (68%)</span><span class="sep">·</span>
+      <span>London</span><span class="sep">·</span>
+      <span>Looking for a bioinformatics internship</span>
+    </p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#labs">Try the interactive labs</a>
+      <a class="btn" href="https://github.com/soumyadeepreddu04-web" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="mailto:soumyadeepreddu04@gmail.com">Email</a>
+    </div>
+  </section>
+
+  <section id="labs">
+    <h2><span class="num">01</span> Interactive labs</h2>
+    <p class="section-intro">Two explorers built from the real results of the two largest
+      projects. No data leaves the page — everything is computed locally.</p>
+
+    <!-- Lab 1: HDACi volcano -->
+    <article class="card lab" id="lab-rnaseq">
+      <div class="lab-head">
+        <div>
+          <h3>Lab 1 — Volcano explorer: vorinostat vs romidepsin</h3>
+          <p class="lab-sub">HDACi RNA-seq · Snakemake + DESeq2 · 12 libraries, 4 donors,
+            primary human CD4+ T cells. Drag the thresholds and switch drug to see how
+            the call set moves.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Drug">
+          <button type="button" data-drug="vorinostat" class="active" aria-pressed="true">Vorinostat</button>
+          <button type="button" data-drug="romidepsin" aria-pressed="false">Romidepsin</button>
+        </div>
+      </div>
+
+      <div class="plot-wrap">
+        <canvas id="volcano" height="460" aria-label="Volcano plot of gene expression changes"></canvas>
+        <div class="tooltip" id="volcano-tip" hidden></div>
+      </div>
+
+      <div class="controls">
+        <label class="slider">
+          <span>Significance threshold <output id="p-out">−log₁₀ p ≥ 1.30</output></span>
+          <input type="range" id="p-thresh" min="0.5" max="5" step="0.1" value="1.3">
+        </label>
+        <label class="slider">
+          <span>Fold-change threshold <output id="fc-out">|log₂FC| ≥ 1.0</output></span>
+          <input type="range" id="fc-thresh" min="0" max="3" step="0.1" value="1">
+        </label>
+      </div>
+
+      <dl class="stat-row" aria-live="polite">
+        <div><dt>Up-regulated</dt><dd id="st-up">—</dd></div>
+        <div><dt>Down-regulated</dt><dd id="st-down">—</dd></div>
+        <div><dt>Not called</dt><dd id="st-ns">—</dd></div>
+        <div><dt>Genes plotted</dt><dd>3,000</dd></div>
+      </dl>
+
+      <p class="honesty">Illustrative reconstruction: point positions are simulated from the
+        published summary counts (18,976 genes tested; 9,921 significant for vorinostat,
+        12,238 for romidepsin). Two anchor genes sit at their reported fold changes —
+        <em>H1-0</em> (≈22-fold up with vorinostat, ≈71-fold with romidepsin) and
+        <em>CDKN1A</em> (≈3-fold up with each). The two drugs' fold changes correlate at
+        r = 0.87 with a slope of 1.39: romidepsin pushes the same programme further,
+        at a 67-fold lower concentration. Full results and code:
+        <a href="https://github.com/soumyadeepreddu04-web/hdaci-rnaseq" target="_blank" rel="noopener">hdaci-rnaseq</a>.</p>
+
+      <div class="pipeline">
+        <h4>Pipeline — click a step</h4>
+        <div class="steps" id="pipe-steps"></div>
+        <p class="pipe-detail" id="pipe-detail" aria-live="polite"></p>
+      </div>
+    </article>
+
+    <!-- Lab 2: QSAR model explorer -->
+    <article class="card lab" id="lab-qsar">
+      <div class="lab-head">
+        <div>
+          <h3>Lab 2 — Which model actually generalises?</h3>
+          <p class="lab-sub">HIV-1 protease inhibitor QSAR · ChEMBL CHEMBL243 ·
+            4,058 classified molecules (3,637 active / 421 inactive) · Murcko-scaffold
+            splits. Pick a metric and a validation scheme, then click a model.</p>
+        </div>
+      </div>
+
+      <div class="controls row">
+        <div class="seg" role="group" aria-label="Metric">
+          <button type="button" data-metric="mcc" class="active" aria-pressed="true">MCC</button>
+          <button type="button" data-metric="roc" aria-pressed="false">ROC-AUC</button>
+          <button type="button" data-metric="brier" aria-pressed="false">Brier score ↓</button>
+        </div>
+        <div class="seg" role="group" aria-label="Validation scheme">
+          <button type="button" data-view="nested" class="active" aria-pressed="true">Nested CV</button>
+          <button type="button" data-view="holdout" aria-pressed="false">Scaffold hold-out (812)</button>
+        </div>
+      </div>
+
+      <div class="bars" id="qsar-bars"></div>
+      <div class="detail" id="qsar-detail" aria-live="polite"></div>
+
+      <p class="honesty">Numbers are from <code>classification_metrics_v3.csv</code> in the
+        <a href="https://github.com/soumyadeepreddu04-web/hiv_project" target="_blank" rel="noopener">hiv_project</a>
+        repo. The trap this project is built around: ~90% of compounds are active, so a
+        "predict everything active" baseline scores 0.90 accuracy with MCC 0.00. That is
+        why MCC and ROC-AUC, not accuracy, decide the champion. Champion:
+        Extra Trees + SMOTE — nested-CV MCC 0.584 ± 0.011, hold-out MCC 0.574,
+        hold-out ROC-AUC 0.883.</p>
+    </article>
+  </section>
+
+  <section id="projects">
+    <h2><span class="num">02</span> Projects</h2>
+    <p class="section-intro">Flagship work first, then the research and tooling around it.
+      Excluded on purpose: the COVID dashboard from a team hackathon.</p>
+
+    <div class="grid">
+      <article class="card project">
+        <p class="tag">Flagship · Python · RDKit · scikit-learn</p>
+        <h3>HIV-1 protease inhibitor QSAR</h3>
+        <p>Activity prediction from ChEMBL CHEMBL243: 7,185 raw records curated to 4,621
+          standardised molecules. Scaffold-grouped nested cross-validation, leakage
+          checks, isotonic calibration and a Tanimoto applicability domain. 300 activity
+          cliffs catalogued. Logistic regression baseline MCC 0.456 rises to
+          0.584 ± 0.011 with Extra Trees + SMOTE.</p>
+        <p class="links"><a href="https://github.com/soumyadeepreddu04-web/hiv_project" target="_blank" rel="noopener">github.com/soumyadeepreddu04-web/hiv_project →</a></p>
+      </article>
+
+      <article class="card project">
+        <p class="tag">RNA-seq · Snakemake · R / Bioconductor</p>
+        <h3>HDAC inhibitor RNA-seq re-analysis</h3>
+        <p>From raw ENA reads to DESeq2 and Hallmark GSEA, re-analysing Beliakova-Bethell
+          et al. (2019) with an independent toolchain. Both drugs change over half of
+          18,976 expressed genes; fold changes correlate at r = 0.87. Built-in checks:
+          ERCC spike-in recovery, comparison against the authors' deposited counts
+          (r = 0.97–0.98), and leave-one-donor-out refits.</p>
+        <p class="links"><a href="https://github.com/soumyadeepreddu04-web/hdaci-rnaseq" target="_blank" rel="noopener">github.com/soumyadeepreddu04-web/hdaci-rnaseq →</a></p>
+      </article>
+
+      <article class="card project">
+        <p class="tag">MSc project · BIO702P · in progress</p>
+        <h3>Salt or free form?</h3>
+        <p>Does chemical structure predict whether an approved drug was developed as a
+          salt or as the free form, beyond therapeutic area and textbook ionisation?
+          Regularised logistic regression on Drugs@FDA labels — about 590 molecules
+          first approved before 2010 for development, about 270 first approved since
+          as a temporal hold-out. One pre-registered model, scored once, against
+          simple baselines.</p>
+      </article>
+
+      <article class="card project">
+        <p class="tag">Research tooling · Python · Europe PMC</p>
+        <h3>hiv-gap-agent</h3>
+        <p>A census of HIV-treatment research harvested from Europe PMC and
+          ClinicalTrials.gov, scanned for stated research gaps, then attacked for
+          prior art and checked against the real data files before any gap is
+          reported. Honest status: the census is built and audited; the first full
+          agent run did not complete, so no gap has been reported yet.</p>
+      </article>
+
+      <article class="card project">
+        <p class="tag">Local infrastructure · llama.cpp</p>
+        <h3>Local LLM lab</h3>
+        <p>A 27-billion-parameter model (Qwen3.8-27B, IQ3_S quantisation) served
+          locally on a 24 GB Mac through llama.cpp, reaching ~19 tok/s with a
+          speculative-decoding draft head and a 98,304-token context. Used daily
+          for coding and analysis; a second model (Glimmer 1.5) benchmarked against
+          it on the same tasks.</p>
+      </article>
+
+      <article class="card project">
+        <p class="tag">Multi-model evaluation · OpenRouter</p>
+        <h3>LLM Council</h3>
+        <p>A local setup where several LLMs answer the same question in parallel,
+          then rank each other's anonymised answers, and a chairman model synthesises
+          one final response. Used to compare model behaviour side by side rather
+          than trusting a single answer.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="background">
+    <h2><span class="num">03</span> Background</h2>
+    <div class="cols">
+      <div>
+        <h3>Education</h3>
+        <p><strong>MSc Bioinformatics</strong> — Queen Mary University of London.
+          Modules include Unix and analysis of large genomic datasets, coding for
+          bioscientists, AI and data science in biology, and statistics for biologists.</p>
+        <p><strong>BPharm</strong> — Upper Second (68%). Two hospital pharmacy
+          placements, and industrial training in pharmaceutical manufacturing and QC
+          in India.</p>
+        <p>QMUL Global Talent Scholarship. Johns Hopkins (Coursera) certificates in
+          R programming and the Data Scientist track, completed 2026.</p>
+      </div>
+      <div>
+        <h3>Tools I have used on real work</h3>
+        <ul class="skill-list">
+          <li>Python — RDKit, scikit-learn, pandas, NumPy</li>
+          <li>R / Bioconductor — DESeq2, fgsea, Rsubread</li>
+          <li>Snakemake, Unix shell, git</li>
+          <li>ChEMBL / ENA / Europe PMC APIs</li>
+          <li>llama.cpp, local model serving</li>
+        </ul>
+        <p class="small">NGS and R tooling are still developing — the RNA-seq project
+          above is where they were first run end to end, with help, and the record
+          shows it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2><span class="num">04</span> Contact</h2>
+    <p class="lede">Open to bioinformatics internship and project roles in London and
+      remote. The fastest route is email.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="mailto:soumyadeepreddu04@gmail.com">soumyadeepreddu04@gmail.com</a>
+      <a class="btn" href="https://github.com/soumyadeepreddu04-web" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://www.linkedin.com/in/soumyadeep-3043b4255" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>Static site — no JavaScript frameworks, no tracking, no cookies. Numbers on this
+      page come from the project repositories linked above.</p>
+  </footer>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
