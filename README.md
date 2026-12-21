@@ -22,7 +22,7 @@ gh auth refresh -h github.com   # if the stored token is invalid
 cd ~/claude/portfolio
 git init && git add -A && git commit -m "Initial portfolio site"
 gh repo create portfolio --public --source=. --push
-gh api repos/soumyadeepreddu04-web/portfolio/pages -X POST -f source='{"branch":"main","path":"/"}'
+gh api repos/soumyadeepreddu04-web/portfolio/pages -X POST -F source='{"branch":"main","path":"/"}'
 ```
 
 Then open https://soumyadeepreddu04-web.github.io/portfolio/ (Pages can take a few minutes).
