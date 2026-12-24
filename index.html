@@ -3,228 +3,131 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Soumyadeep — Bioinformatics, QMUL</title>
-<meta name="description" content="Portfolio of Soumyadeep, MSc Bioinformatics at Queen Mary University of London. QSAR modelling, RNA-seq analysis and research tooling, with interactive explorers.">
+<title>Soumyadeep</title>
+<meta name="description" content="Soumyadeep, MSc Bioinformatics student at Queen Mary University of London. Projects on HIV drugs: RNA-seq and QSAR.">
+<meta property="og:title" content="Soumyadeep, MSc Bioinformatics, QMUL">
+<meta property="og:description" content="Projects on HIV drugs: RNA-seq and QSAR.">
+<meta property="og:url" content="https://soumyadeepreddu04-web.github.io/portfolio/">
+<meta property="og:image" content="https://soumyadeepreddu04-web.github.io/portfolio/drug_concordance.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <a class="brand" href="#top">SOUMYADEEP<span class="dot">.</span></a>
-    <nav aria-label="Sections">
-      <a href="#labs">Labs</a>
-      <a href="#projects">Projects</a>
-      <a href="#background">Background</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </div>
-</header>
+<h1>Soumyadeep</h1>
+<p>MSc Bioinformatics student at Queen Mary University of London<br>
+<a href="mailto:soumyadeepreddu04@gmail.com">soumyadeepreddu04@gmail.com</a>,
+<a href="https://github.com/soumyadeepreddu04-web">GitHub</a>,
+<a href="https://www.linkedin.com/in/soumyadeep-3043b4255">LinkedIn</a></p>
 
-<main id="top" class="wrap">
+<p>My first degree is in pharmacy. The two projects below are both about HIV drugs: one looks at what
+two of them do to gene expression in T cells, the other tries to predict which molecules block
+HIV-1 protease. I'm looking for a bioinformatics internship in London or remote.</p>
 
-  <section class="hero">
-    <p class="eyebrow">MSc Bioinformatics · Queen Mary University of London</p>
-    <h1>Pharmacy training,<br>computational methods.</h1>
-    <p class="lede">I build reproducible pipelines for drug and transcriptome questions —
-      a scaffold-split QSAR model for HIV-1 protease inhibitors, and a Snakemake
-      RNA-seq re-analysis of two latency-reversing drugs. The two labs below run
-      in the browser on the published numbers.</p>
-    <p class="hero-meta">
-      <span>BPharm, Upper Second (68%)</span><span class="sep">·</span>
-      <span>London</span><span class="sep">·</span>
-      <span>Looking for a bioinformatics internship</span>
-    </p>
-    <div class="hero-actions">
-      <a class="btn primary" href="#labs">Try the interactive labs</a>
-      <a class="btn" href="https://github.com/soumyadeepreddu04-web" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn" href="mailto:soumyadeepreddu04@gmail.com">Email</a>
-    </div>
-  </section>
+<h2>Vorinostat and romidepsin in CD4+ T cells</h2>
+<p class="meta">November 2026. Snakemake, R (DESeq2, fgsea).
+<a href="https://github.com/soumyadeepreddu04-web/hdaci-rnaseq">Code</a>,
+<a href="https://github.com/soumyadeepreddu04-web/hdaci-rnaseq/blob/main/report/hdaci_rnaseq_report.pdf">report (PDF)</a></p>
 
-  <section id="labs">
-    <h2><span class="num">01</span> Interactive labs</h2>
-    <p class="section-intro">Two explorers built from the real results of the two largest
-      projects. No data leaves the page — everything is computed locally.</p>
+<p>These two HDAC inhibitors were tested as a way to wake up latent HIV, but they also act on the
+host cell. This is a re-analysis of the 12 uninfected libraries from
+<a href="https://doi.org/10.1074/jbc.RA118.005185">Beliakova-Bethell et al. (2019)</a>, starting
+from the raw reads and using different tools from the original paper.</p>
 
-    <!-- Lab 1: HDACi volcano -->
-    <article class="card lab" id="lab-rnaseq">
-      <div class="lab-head">
-        <div>
-          <h3>Lab 1 — Volcano explorer: vorinostat vs romidepsin</h3>
-          <p class="lab-sub">HDACi RNA-seq · Snakemake + DESeq2 · 12 libraries, 4 donors,
-            primary human CD4+ T cells. Drag the thresholds and switch drug to see how
-            the call set moves.</p>
-        </div>
-        <div class="seg" role="group" aria-label="Drug">
-          <button type="button" data-drug="vorinostat" class="active" aria-pressed="true">Vorinostat</button>
-          <button type="button" data-drug="romidepsin" aria-pressed="false">Romidepsin</button>
-        </div>
-      </div>
+<p>Of 18,976 genes tested, 9,921 change with vorinostat and 12,238 with romidepsin at a 5% false
+discovery rate. When more than half of all genes are significant the count doesn't say much. The
+comparison between the drugs says more: 8,531 genes respond to both, and 98% of those move in the
+same direction. Romidepsin pushes them further, even though the cells got 15 nM of it against
+1,000 nM of vorinostat.</p>
 
-      <div class="plot-wrap">
-        <canvas id="volcano" height="460" aria-label="Volcano plot of gene expression changes"></canvas>
-        <div class="tooltip" id="volcano-tip" hidden></div>
-      </div>
+<figure>
+<img src="drug_concordance.png" width="1120" height="919" alt="Binned scatter plot of log2 fold changes, vorinostat against romidepsin. The points follow a line steeper than equal effect, with slope 1.39 and Pearson r 0.87.">
+<figcaption>Fold changes under the two drugs, from the pipeline's R output.</figcaption>
+</figure>
 
-      <div class="controls">
-        <label class="slider">
-          <span>Significance threshold <output id="p-out">−log₁₀ p ≥ 1.30</output></span>
-          <input type="range" id="p-thresh" min="0.5" max="5" step="0.1" value="1.3">
-        </label>
-        <label class="slider">
-          <span>Fold-change threshold <output id="fc-out">|log₂FC| ≥ 1.0</output></span>
-          <input type="range" id="fc-thresh" min="0" max="3" step="0.1" value="1">
-        </label>
-      </div>
+<p>You can look up any gene in the results. The plot starts on <i>H1-0</i>, a known HDAC inhibitor
+response gene and the most significant one for both drugs.</p>
 
-      <dl class="stat-row" aria-live="polite">
-        <div><dt>Up-regulated</dt><dd id="st-up">—</dd></div>
-        <div><dt>Down-regulated</dt><dd id="st-down">—</dd></div>
-        <div><dt>Not called</dt><dd id="st-ns">—</dd></div>
-        <div><dt>Genes plotted</dt><dd>3,000</dd></div>
-      </dl>
+<form id="controls">
+<label>Gene <input type="text" id="gene" name="gene" value="H1-0" size="9" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+<label>Drug <select id="drug" name="drug">
+<option value="vorinostat">vorinostat</option>
+<option value="romidepsin">romidepsin</option>
+</select></label>
+<label>FDR <select id="fdr" name="fdr">
+<option value="0.1">10%</option>
+<option value="0.05" selected>5%</option>
+<option value="0.01">1%</option>
+<option value="0.001">0.1%</option>
+</select></label>
+<label>Min. change <select id="fold" name="fold">
+<option value="1">none</option>
+<option value="1.5">1.5-fold</option>
+<option value="2">2-fold</option>
+<option value="4">4-fold</option>
+</select></label>
+</form>
+<p id="gene-result" aria-live="polite"></p>
 
-      <p class="honesty">Illustrative reconstruction: point positions are simulated from the
-        published summary counts (18,976 genes tested; 9,921 significant for vorinostat,
-        12,238 for romidepsin). Two anchor genes sit at their reported fold changes —
-        <em>H1-0</em> (≈22-fold up with vorinostat, ≈71-fold with romidepsin) and
-        <em>CDKN1A</em> (≈3-fold up with each). The two drugs' fold changes correlate at
-        r = 0.87 with a slope of 1.39: romidepsin pushes the same programme further,
-        at a 67-fold lower concentration. Full results and code:
-        <a href="https://github.com/soumyadeepreddu04-web/hdaci-rnaseq" target="_blank" rel="noopener">hdaci-rnaseq</a>.</p>
+<figure>
+<div class="plot">
+<canvas id="volcano" role="img" aria-label="Volcano plot of 18,976 genes, change in expression against statistical significance. The table below lists the strongest genes."></canvas>
+<div class="tip" hidden></div>
+</div>
+<figcaption><span id="counts" aria-live="polite"></span> Genes are placed at their shrunken fold
+change, and anything past 10<sup>−150</sup> sits on the top edge. Click a dot to select it.</figcaption>
+</figure>
+<details>
+<summary>Top 20 genes with these settings</summary>
+<div class="scroll"><table id="gene-table"></table></div>
+</details>
 
-      <div class="pipeline">
-        <h4>Pipeline — click a step</h4>
-        <div class="steps" id="pipe-steps"></div>
-        <p class="pipe-detail" id="pipe-detail" aria-live="polite"></p>
-      </div>
-    </article>
+<p>The authors deposited their own counts, so there was something to check against. Fold changes
+agree at r = 0.97 for vorinostat and 0.98 for romidepsin, using about a quarter of the reads. The
+ERCC spike-ins come back close to their known ratios. One library (donor 7, vorinostat) had only 42%
+of its reads assigned to genes, against a median of 60%. It was kept, and leaving that donor out
+loses fewer of the significant genes than leaving out any of the others.</p>
 
-    <!-- Lab 2: QSAR model explorer -->
-    <article class="card lab" id="lab-qsar">
-      <div class="lab-head">
-        <div>
-          <h3>Lab 2 — Which model actually generalises?</h3>
-          <p class="lab-sub">HIV-1 protease inhibitor QSAR · ChEMBL CHEMBL243 ·
-            4,058 classified molecules (3,637 active / 421 inactive) · Murcko-scaffold
-            splits. Pick a metric and a validation scheme, then click a model.</p>
-        </div>
-      </div>
+<p>The data are four donors, one dose of each drug and one time point, in uninfected cells, so none
+of this shows whether the drugs reactivate HIV.</p>
 
-      <div class="controls row">
-        <div class="seg" role="group" aria-label="Metric">
-          <button type="button" data-metric="mcc" class="active" aria-pressed="true">MCC</button>
-          <button type="button" data-metric="roc" aria-pressed="false">ROC-AUC</button>
-          <button type="button" data-metric="brier" aria-pressed="false">Brier score ↓</button>
-        </div>
-        <div class="seg" role="group" aria-label="Validation scheme">
-          <button type="button" data-view="nested" class="active" aria-pressed="true">Nested CV</button>
-          <button type="button" data-view="holdout" aria-pressed="false">Scaffold hold-out (812)</button>
-        </div>
-      </div>
+<h2>Predicting HIV-1 protease inhibitors</h2>
+<p class="meta">April to May 2026. Python (RDKit, scikit-learn).
+<a href="https://github.com/soumyadeepreddu04-web/hiv_project">Code</a></p>
 
-      <div class="bars" id="qsar-bars"></div>
-      <div class="detail" id="qsar-detail" aria-live="polite"></div>
+<p>I started this in the final year of my BPharm, to see whether the medicinal chemistry I was being
+taught could be made to predict anything. It takes a molecule's structure and predicts whether it is
+active against HIV-1 protease, using ChEMBL data: 7,185 raw records, cleaned to 4,621 molecules, of
+which 4,058 were clearly active or inactive.</p>
 
-      <p class="honesty">Numbers are from <code>classification_metrics_v3.csv</code> in the
-        <a href="https://github.com/soumyadeepreddu04-web/hiv_project" target="_blank" rel="noopener">hiv_project</a>
-        repo. The trap this project is built around: ~90% of compounds are active, so a
-        "predict everything active" baseline scores 0.90 accuracy with MCC 0.00. That is
-        why MCC and ROC-AUC, not accuracy, decide the champion. Champion:
-        Extra Trees + SMOTE — nested-CV MCC 0.584 ± 0.011, hold-out MCC 0.574,
-        hold-out ROC-AUC 0.883.</p>
-    </article>
-  </section>
+<p>Most of the work went into the evaluation. About 90% of the molecules are active, so a dummy model
+that calls everything active is 90% accurate. I used MCC instead, where the dummy gets 0. Test
+molecules never share a Murcko scaffold with the training molecules.</p>
 
-  <section id="projects">
-    <h2><span class="num">02</span> Projects</h2>
-    <p class="section-intro">Flagship work first, then the research and tooling around it.</p>
+<div class="scroll"><table id="model-table"></table></div>
 
-    <div class="grid">
-      <article class="card project">
-        <p class="tag">Flagship · Python · RDKit · scikit-learn</p>
-        <h3>HIV-1 protease inhibitor QSAR</h3>
-        <p>Activity prediction from ChEMBL CHEMBL243: 7,185 raw records curated to 4,621
-          standardised molecules. Scaffold-grouped nested cross-validation, leakage
-          checks, isotonic calibration and a Tanimoto applicability domain. 300 activity
-          cliffs catalogued. Logistic regression baseline MCC 0.456 rises to
-          0.584 ± 0.011 with Extra Trees + SMOTE.</p>
-        <p class="links"><a href="https://github.com/soumyadeepreddu04-web/hiv_project" target="_blank" rel="noopener">github.com/soumyadeepreddu04-web/hiv_project →</a></p>
-      </article>
+<p>Extra Trees with SMOTE was picked on the cross-validation score, before the hold-out was scored.
+Plain Extra Trees then came out slightly ahead on the hold-out, but its cross-validation score
+varied far more between folds, and switching at that point would have meant choosing on the test
+set.</p>
 
-      <article class="card project">
-        <p class="tag">RNA-seq · Snakemake · R / Bioconductor</p>
-        <h3>HDAC inhibitor RNA-seq re-analysis</h3>
-        <p>From raw ENA reads to DESeq2 and Hallmark GSEA, re-analysing Beliakova-Bethell
-          et al. (2019) with an independent toolchain. Both drugs change over half of
-          18,976 expressed genes; fold changes correlate at r = 0.87. Built-in checks:
-          ERCC spike-in recovery, comparison against the authors' deposited counts
-          (r = 0.97–0.98), and leave-one-donor-out refits.</p>
-        <p class="links"><a href="https://github.com/soumyadeepreddu04-web/hdaci-rnaseq" target="_blank" rel="noopener">github.com/soumyadeepreddu04-web/hdaci-rnaseq →</a></p>
-      </article>
+<p>The hold-out isn't fully independent. 78 of its 812 molecules have a close analogue in the
+training set (Tanimoto 0.90 or above) even though the scaffolds differ. The other known problems are
+in the README.</p>
 
-      <article class="card project">
-        <p class="tag">MSc project · BIO702P · in progress</p>
-        <h3>Salt or free form?</h3>
-        <p>Does chemical structure predict whether an approved drug was developed as a
-          salt or as the free form, beyond therapeutic area and textbook ionisation?
-          Regularised logistic regression on Drugs@FDA labels — about 590 molecules
-          first approved before 2010 for development, about 270 first approved since
-          as a temporal hold-out. One pre-registered model, scored once, against
-          simple baselines.</p>
-      </article>
+<h2>Education</h2>
+<p>MSc Bioinformatics, Queen Mary University of London (current), with a QMUL Global Talent
+Scholarship. Modules include Unix and analysis of large genomic datasets, coding for bioscientists,
+AI and data science in biology, and statistics for biologists.</p>
+<p>BPharm, Upper Second (68%). Two hospital pharmacy placements, and industrial training in
+pharmaceutical manufacturing and QC in India.</p>
+<p>Johns Hopkins certificates on Coursera in R programming and the Data Scientist track, 2026.</p>
 
-    </div>
-  </section>
+<h2>Tools</h2>
+<p>Python (RDKit, scikit-learn, pandas, NumPy), Unix shell, git, and the ChEMBL, ENA and Europe PMC
+APIs. R/Bioconductor (DESeq2, fgsea, Rsubread) and Snakemake are newer to me. The RNA-seq project was
+the first time they were run end to end, and that was with help.</p>
 
-  <section id="background">
-    <h2><span class="num">03</span> Background</h2>
-    <div class="cols">
-      <div>
-        <h3>Education</h3>
-        <p><strong>MSc Bioinformatics</strong> — Queen Mary University of London.
-          Modules include Unix and analysis of large genomic datasets, coding for
-          bioscientists, AI and data science in biology, and statistics for biologists.</p>
-        <p><strong>BPharm</strong> — Upper Second (68%). Two hospital pharmacy
-          placements, and industrial training in pharmaceutical manufacturing and QC
-          in India.</p>
-        <p>QMUL Global Talent Scholarship. Johns Hopkins (Coursera) certificates in
-          R programming and the Data Scientist track, completed 2026.</p>
-      </div>
-      <div>
-        <h3>Tools I have used on real work</h3>
-        <ul class="skill-list">
-          <li>Python — RDKit, scikit-learn, pandas, NumPy</li>
-          <li>R / Bioconductor — DESeq2, fgsea, Rsubread</li>
-          <li>Snakemake, Unix shell, git</li>
-          <li>ChEMBL / ENA / Europe PMC APIs</li>
-        </ul>
-        <p class="small">NGS and R tooling are still developing — the RNA-seq project
-          above is where they were first run end to end, with help, and the record
-          shows it.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact">
-    <h2><span class="num">04</span> Contact</h2>
-    <p class="lede">Open to bioinformatics internship and project roles in London and
-      remote. The fastest route is email.</p>
-    <div class="hero-actions">
-      <a class="btn primary" href="mailto:soumyadeepreddu04@gmail.com">soumyadeepreddu04@gmail.com</a>
-      <a class="btn" href="https://github.com/soumyadeepreddu04-web" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn" href="https://www.linkedin.com/in/soumyadeep-3043b4255" target="_blank" rel="noopener">LinkedIn</a>
-    </div>
-  </section>
-
-  <footer>
-    <p>Static site — no JavaScript frameworks, no tracking, no cookies. Numbers on this
-      page come from the project repositories linked above.</p>
-  </footer>
-
-</main>
-
+<script src="data.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
